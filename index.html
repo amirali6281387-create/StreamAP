@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>استریم زنده با نمایش حامیان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0f;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: #12121a;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2c2c3a;
+        }
+
+        .header {
+            background: #1e1e2a;
+            padding: 16px 20px;
+            border-bottom: 1px solid #2c2c3a;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .live-badge {
+            background: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-weight: normal;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .video-area {
+            flex: 2;
+            min-width: 260px;
+            background: #000;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .right-sidebar {
+            flex: 1;
+            min-width: 280px;
+            background: #0e0e14;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #2c2c3a;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+            flex: 1;
+        }
+
+        .chat-header {
+            padding: 12px 15px;
+            background: #16161f;
+            border-bottom: 1px solid #2c2c3a;
+            color: #aaa;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-frame {
+            flex: 1;
+            background: #fff;
+            min-height: 350px;
+        }
+
+        .chat-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .donate-section {
+            background: linear-gradient(135deg, #1e2a3a, #0f1722);
+            border-top: 2px solid #f39c12;
+            padding: 18px;
+        }
+
+        .donate-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f39c12;
+            margin-bottom: 12px;
+        }
+
+        .donate-description {
+            color: #ccc;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .donate-btn {
+            background: #f39c12;
+            color: #1e1e2a;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .donate-btn:hover {
+            background: #e67e22;
+            color: white;
+        }
+
+        .donors-list {
+            background: #0a0a12;
+            border-radius: 16px;
+            padding: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .donors-list h4 {
+            color: #f39c12;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .donor-item {
+            background: #1e1e2a;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 12px;
+            border-right: 3px solid #f39c12;
+        }
+
+        .donor-name {
+            font-weight: bold;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .donor-amount {
+            color: #f39c12;
+            font-size: 0.75rem;
+        }
+
+        .donor-message {
+            color: #aaa;
+            font-size: 0.7rem;
+            margin-top: 4px;
+        }
+
+        .footer {
+            padding: 12px;
+            text-align: center;
+            color: #7a7a8a;
+            font-size: 0.7rem;
+            background: #12121a;
+            border-top: 1px solid #2c2c3a;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+            .right-sidebar {
+                border-left: none;
+                border-top: 1px solid #2c2c3a;
+            }
+            .donors-list {
+                max-height: 200px;
+            }
+        }
+    </style>
+    <!-- کتابخانه برای دور زدن محدودیت X-Frame در چت آپارات -->
+    <script src="https://unpkg.com/x-frame-bypass@1.0.2/dist/x-frame-bypass.js" type="module"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>
+            📺 استریم زنده
+            <span class="live-badge">🔴 LIVE</span>
+        </h1>
+    </div>
+
+    <div class="main-layout">
+        <!-- بخش ویدیو -->
+        <div class="video-area">
+            <div class="video-wrapper">
+                <iframe src="https://www.aparat.com/embed/live/ZzZ0stile" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- بخش چت و دونیت -->
+        <div class="right-sidebar">
+            <div class="chat-section">
+                <div class="chat-header">
+                    <span>💬</span> پیام‌های زنده (چت)
+                </div>
+                <div class="chat-frame">
+                    <iframe is="x-frame-bypass" src="https://www.aparat.com/ZzZ0stile/live" width="100%" height="100%" frameborder="0"></iframe>
+                </div>
+            </div>
+
+            <div class="donate-section">
+                <div class="donate-title">
+                    <span>❤️</span> حمایت مالی (دونیت)
+                </div>
+                <div class="donate-description">
+                    اگر از استریم من لذت می‌برید، می‌توانید با مبلغ دلخواه حمایت کنید. 🙏
+                </div>
+                <a href="https://daramet.com/ZzZstile" class="donate-btn" target="_blank">
+                    💸 حمایت از طریق درامت
+                </a>
+
+                <!-- لیست خودکار حامیان -->
+                <div class="donors-list" id="donorsList">
+                    <h4>✨ آخرین حامیان:</h4>
+                    <div id="donorsContainer">در حال بارگیری...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        🎬 پخش زنده از آپارات | نام حامیان به صورت خودکار هر ۳۰ ثانیه به‌روز می‌شود
+    </div>
+</div>
+
+<script>
+    // ========================
+    // تنظیمات API دارمت (با پروکسی CORS)
+    // ========================
+    const API_KEY = "146566c4aee0ccc22a1b68b0fcd4a4313c56fdb1ba137a2b6b2eab1ef909f69a";
+    const TARGET_URL = "https://daramet.com/api/LastDonates";
+    const PROXY = "https://corsproxy.io/?";  // پروکسی رایگان و پایدار
+
+    async function fetchDonors() {
+        const container = document.getElementById("donorsContainer");
+        if (!container) return;
+        
+        container.innerHTML = '<div style="color: #aaa;">در حال دریافت حامیان...</div>';
+        
+        try {
+            const proxyUrl = PROXY + encodeURIComponent(TARGET_URL);
+            const response = await fetch(proxyUrl, {
+                method: "GET",
+                headers: {
+                    "Authorization": API_KEY,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // تشخیص آرایه دونیت‌ها (ساختارهای مختلف را پشتیبانی می‌کند)
+            let donates = [];
+            if (Array.isArray(data)) {
+                donates = data;
+            } else if (data.donates && Array.isArray(data.donates)) {
+                donates = data.donates;
+            } else if (data.data && Array.isArray(data.data)) {
+                donates = data.data;
+            } else if (data.result && Array.isArray(data.result)) {
+                donates = data.result;
+            } else {
+                console.warn("ساختار پاسخ API ناشناخته:", data);
+                container.innerHTML = '<div style="color: #ffaa00;">داده‌ای با فرمت مورد نظر یافت نشد.</div>';
+                return;
+            }
+
+            if (donates.length === 0) {
+                container.innerHTML = '<div style="color: #aaa;">هنوز حمایتی انجام نشده است.</div>';
+                return;
+            }
+
+            // نمایش ۱۰ حامی آخر
+            const recentDonors = donates.slice(0, 10);
+            let html = '';
+            for (const d of recentDonors) {
+                const name = d.name || d.fullname || d.nickname || d.sender_name || 'ناشناس';
+                const amount = d.amount ? `${Number(d.amount).toLocaleString()} تومان` : '';
+                const message = d.message || d.msg || '';
+                html += `
+                    <div class="donor-item">
+                        <div class="donor-name">${escapeHtml(name)}</div>
+                        ${amount ? `<div class="donor-amount">💰 ${escapeHtml(amount)}</div>` : ''}
+                        ${message ? `<div class="donor-message">📝 ${escapeHtml(message)}</div>` : ''}
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        } catch (error) {
+            console.error('خطا در دریافت حامیان:', error);
+            container.innerHTML = '<div style="color: #ff6b6b;">خطا در دریافت حامیان. لطفاً صفحه را دوباره بارگذاری کنید.</div>';
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // بارگذاری اولیه و سپس هر ۳۰ ثانیه
+    fetchDonors();
+    setInterval(fetchDonors, 30000);
+</script>
+</body>
+</html>
